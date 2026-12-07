@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>江南 · 互动课件（一年级上册）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#2f8a6a;--green-d:#1d5e47;--pink:#e48aa3;--pink-l:#fdeef2;--paper:#f2f8f4;--ink:#2b3a33;--ink2:#4f6b5f;--gold:#f6c453}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#dcefe6;color:var(--ink)}
+.deck{max-width:980px;margin:0 auto;padding:14px 14px 90px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.badge{background:#1d5e47;color:#fff;border:2px solid var(--gold);border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}
+.unit{color:var(--ink2);font-size:14px}
+.slide{display:none;background:#fffdf7;border:3px solid #bfe3d2;border-radius:22px;padding:22px 22px 18px;box-shadow:0 6px 20px rgba(29,94,71,.15);background-image:radial-gradient(#e3f2ea 1.5px,transparent 1.6px);background-size:26px 26px}
+.slide.active{display:block}
+.tag{display:inline-block;background:var(--green);color:#fff;border-radius:999px;padding:4px 14px;font-size:15px;font-weight:700}
+h1{font-size:56px;line-height:1.15;color:var(--green-d);text-align:center}
+h2{font-size:30px;color:var(--green-d);margin:8px 0 12px}
+h3{font-size:22px;color:var(--green-d);margin:10px 0 6px}
+p,li{font-size:19px;line-height:1.75}
+.py{font-size:15px;color:#b0556f}
+.note{margin-top:14px;background:#eef7f1;border-left:6px solid var(--green);border-radius:10px;padding:10px 14px;font-size:17px;color:var(--ink2)}
+.cap{font-size:15px;color:#7a8a80;text-align:center;margin-top:6px}
+.pic{width:100%;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.15);display:block}
+.pic-sm{width:100%;max-height:240px;object-fit:cover;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.15);display:block}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.chip{background:var(--pink-l);border:2px solid var(--pink);color:#8a2a4d;border-radius:999px;padding:6px 16px;font-size:17px;font-weight:700}
+.btn{font:inherit;font-size:19px;font-weight:700;background:#fff;border:3px solid var(--green);color:var(--green-d);border-radius:14px;padding:10px 20px;cursor:pointer}
+.btn:active{transform:scale(.96)}
+.btn.solid{background:var(--green);color:#fff}
+.btn.wrong{border-color:#d33;background:#ffe9e9;color:#a00}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}h1{font-size:44px}h2{font-size:25px}}
+/* 诗 */
+.poem{text-align:center}
+.poem .line{font-size:30px;line-height:2;letter-spacing:.06em;cursor:pointer;border-radius:12px;padding:2px 8px}
+.poem .line:hover{background:#fdeef2}
+.poem .line .py{display:block;font-size:16px}
+.poem .line.hidden-line{opacity:.25}
+.wordnote{background:#fff3d6;border:2px dashed var(--gold);border-radius:12px;padding:10px 14px;min-height:56px;font-size:19px;margin-top:10px}
+.wordnote b{color:#8a5a00}
+.step{display:none}
+.step.show{display:block}
+/* 方向游戏 */
+.pond{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:center}
+@media(max-width:700px){.pond{grid-template-columns:1fr}}
+#pondSvg{width:100%;height:auto;border-radius:16px}
+.dirs{display:grid;grid-template-columns:repeat(3,64px);grid-template-areas:". b ." "x j d" ". n .";gap:8px;justify-content:center}
+.dirs .btn{padding:8px 0;font-size:24px}
+.dirs [data-dir="bei"]{grid-area:b}.dirs [data-dir="xi"]{grid-area:x}.dirs [data-dir="jian"]{grid-area:j}.dirs [data-dir="dong"]{grid-area:d}.dirs [data-dir="nan"]{grid-area:n}
+.fishline{font-size:26px;color:var(--green-d);min-height:40px;text-align:center;font-weight:700}
+.fishmsg{font-size:18px;color:var(--green);min-height:28px;text-align:center;font-weight:700}
+/* 生字卡 */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:#fff;border:3px solid #bfe3d2;border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;min-height:120px}
+.card .zi{font-size:44px;line-height:1.1}
+.card .py2{font-size:15px;color:#b0556f}
+.card .detail{display:none;font-size:15px;line-height:1.5;color:var(--ink2);margin-top:6px}
+.card.open{background:#fdeef2;border-color:var(--pink)}
+.card.open .detail{display:block}
+/* 钓鱼 */
+.fishing{display:grid;grid-template-columns:1.8fr 1fr;gap:14px}
+@media(max-width:700px){.fishing{grid-template-columns:1fr}}
+.pool{position:relative;min-height:340px;border-radius:16px;background:linear-gradient(#bfe6e0,#8fcfc6);overflow:hidden;border:3px solid #fff}
+.zfish{position:absolute;width:96px;height:56px;border:none;background:none;cursor:pointer;font-size:30px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);transition:transform .7s,opacity .7s}
+.zfish::before{content:"";position:absolute;left:0;top:6px;width:72px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 35%,#ffb08a,#f26b3a 70%)}
+.zfish::after{content:"";position:absolute;right:0;top:14px;border-left:22px solid #e0532a;border-top:14px solid transparent;border-bottom:14px solid transparent}
+.zfish span{position:relative}
+.zfish.caught{transform:translateY(-320px) rotate(-30deg);opacity:0;pointer-events:none}
+.bucket{background:#d9c4a0;border:3px solid #a5835a;border-radius:12px 12px 40px 40px;padding:12px;min-height:200px}
+.bucket b{color:var(--green-d);font-size:26px}
+.caught-list{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:30px;margin-top:8px}
+/* 写字 */
+.write-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.wcard{background:#fff;border:3px solid #bfe3d2;border-radius:16px;padding:14px;text-align:center;cursor:pointer}
+.wcard .zi{font-size:52px}
+.wcard .tip{display:none;font-size:16px;color:var(--ink2);margin-top:8px;text-align:left}
+.wcard.open{background:#eef7f1}
+.wcard.open .tip{display:block}
+/* 背诵 */
+.recite{text-align:center;font-size:28px;line-height:2.1}
+.recite .blank{display:inline-block;min-width:70px;border-bottom:3px dashed var(--pink);color:transparent;cursor:pointer;border-radius:8px;padding:0 6px}
+.recite .blank.show{color:var(--green-d);border-bottom:3px solid var(--green)}
+.recite .py2{display:block;font-size:15px;color:#b0556f}
+/* 导航 */
+.ctrl{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:2px solid #bfe3d2;padding:10px 14px;display:flex;align-items:center;gap:12px;justify-content:center;z-index:10}
+.ctrl .nav{font-size:26px;width:48px;height:48px;border-radius:50%;border:3px solid var(--green);background:#fff;color:var(--green-d);cursor:pointer}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dot{width:12px;height:12px;border-radius:50%;background:#cfe3d8;border:none;cursor:pointer}
+.dot.on{background:var(--green)}
+.pageno{font-size:16px;color:var(--ink2);white-space:nowrap}
+.quiz-q{font-size:22px;font-weight:700;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 16px;border-radius:14px;border:3px solid #bfe3d2;background:#fff;font:inherit;font-size:19px;cursor:pointer}
+.opt.right{border-color:var(--green);background:#e2f5e9}
+.opt.wrong{border-color:#d33;background:#ffe9e9}
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="topbar"><span class="unit">一年级上册 · 第四单元 · 课文 3</span><span class="badge">统编版 · 河南适用</span></div>
+
+<!-- 1 封面 -->
+<section class="slide active">
+<img class="pic" src="assets/cailian.jpg" alt="采莲图">
+<p class="cap">画面说明：夏天，江南的荷塘里开满了荷花，有人划着小船来采莲蓬。</p>
+<p style="text-align:center;margin-top:10px"><span class="tag">汉乐府</span></p>
+<h1>江 南</h1>
+<p style="text-align:center;font-size:20px;color:var(--ink2)">jiāng nán　·　汉乐府</p>
+<div class="chips"><span class="chip">读出节奏</span><span class="chip">认识东西南北</span><span class="chip">背诵古诗</span></div>
+<p style="text-align:center">这是一首两千多年前的古诗。江南就是长江以南，那里有很多河流、池塘，夏天开满荷花。先请孩子看图：你看到了什么？</p>
+<div class="note">老师先问：图上有什么？（荷花、荷叶、小船、采莲的人）再说：今天我们就去江南的荷塘看一看。</div>
+</section>
+
+<!-- 2 读准字音 -->
+<section class="slide">
+<span class="tag">读一读 · 读准字音</span>
+<h2>先读准，再读诗</h2>
+<div class="grid2">
+<div>
+<h3>认读（点一点，听老师读）</h3>
+<p><button class="btn" onclick="this.classList.toggle('solid')">江 南 · jiāng nán</button></p>
+<p><button class="btn" onclick="this.classList.toggle('solid')">可 采 莲 · kě cǎi lián</button></p>
+<p><button class="btn" onclick="this.classList.toggle('solid')">鱼 戏 · yú xì</button></p>
+<p><button class="btn" onclick="this.classList.toggle('solid')">莲叶东 · lián yè dōng</button></p>
+<p><button class="btn" onclick="this.classList.toggle('solid')">莲叶西 · lián yè xī</button></p>
+<p><button class="btn" onclick="this.classList.toggle('solid')">莲叶北 · lián yè běi</button></p>
+</div>
+<div>
+<h3>会写字：可　东　西</h3>
+<p>这三个字今天要学会写，写字那一页再仔细学。</p>
+<h3>小提醒（点一点）</h3>
+<button class="btn" onclick="var t=this.nextElementSibling;t.style.display=t.style.display==='block'?'none':'block'">点我看提醒</button>
+<p style="display:none;margin-top:8px">“乐府”的“乐”读 <b>yuè</b>；“戏”读 <b>xì</b>。新偏旁：江——三点水（和水有关），莲——草字头（和草木有关）。</p>
+</div>
+</div>
+<img class="pic-sm" src="assets/hetang.jpg" alt="荷塘" style="margin-top:14px">
+<p class="cap">画面说明：荷塘里荷叶一片挨着一片，莲花开得正好。</p>
+</section>
+
+<!-- 3 读古诗 -->
+<section class="slide">
+<span class="tag">一 · 读古诗</span>
+<h2>江南（汉乐府）——点一句，读一句</h2>
+<div class="grid2">
+<div class="poem">
+<p class="line" data-note="">江南可采莲，<span class="py">jiāng nán kě cǎi lián</span></p>
+<p class="line" data-note="">莲叶何田田。<span class="py">lián yè hé tián tián</span></p>
+<p class="line" data-note="">鱼戏莲叶间。<span class="py">yú xì lián yè jiān</span></p>
+<p class="line" data-note="">鱼戏莲叶东，<span class="py">yú xì lián yè dōng</span></p>
+<p class="line" data-note="">鱼戏莲叶西，<span class="py">yú xì lián yè xī</span></p>
+<p class="line" data-note="">鱼戏莲叶南，<span class="py">yú xì lián yè nán</span></p>
+<p class="line" data-note="">鱼戏莲叶北。<span class="py">yú xì lián yè běi</span></p>
+</div>
+<div>
+<img class="pic-sm" src="assets/yuxi.jpg" alt="鱼戏莲叶">
+<p class="cap">画面说明：小鱼在莲叶中间游来游去，多快活呀！</p>
+<div class="wordnote" id="wordNote">点诗里的 <b>可、何、田田、戏</b> 看意思。五个字的诗读成“二三”：江南 / 可采莲。</div>
+<p style="margin-top:10px"><button class="btn" onclick="showNote('可：正好，适宜。')">可</button>
+<button class="btn" onclick="showNote('何：多么。')">何</button>
+<button class="btn" onclick="showNote('田田：莲叶又多又密、一片挨着一片的样子。')">田田</button>
+<button class="btn" onclick="showNote('戏：玩耍，游戏。')">戏</button></p>
+</div>
+</div>
+<div class="note">先听老师读，再一句一句跟读。读后三句时，可以用手指着东、西、南、北的方向读。</div>
+</section>
+
+<!-- 4 莲叶何田田 -->
+<section class="slide">
+<span class="tag">一 · 读古诗</span>
+<h2>莲叶何田田</h2>
+<img class="pic-sm" src="assets/hetang.jpg" alt="荷塘荷叶">
+<p class="cap">画面说明：荷叶一片挨着一片，又多又密，像一块块田连在一起。</p>
+<p style="text-align:center;font-size:30px;margin:12px 0">莲叶何田田。<span class="py">lián yè hé tián tián</span></p>
+<p style="text-align:center"><button class="btn" onclick="var t=document.getElementById('tiantian');t.style.display=t.style.display==='block'?'none':'block'">点我：田田是什么意思？</button></p>
+<p id="tiantian" style="display:none;text-align:center;margin-top:10px">“何”是“多么”；“田田”是莲叶又多又密、一片挨着一片的样子。读“何田田”要读出赞叹。</p>
+<p style="text-align:center;margin-top:10px">请孩子看图数一数：数得清有多少片荷叶吗？</p>
+</section>
+
+<!-- 5 小鱼游方向 -->
+<section class="slide">
+<span class="tag">二 · 玩一玩</span>
+<h2>小鱼游到哪儿去了？</h2>
+<div class="pond">
+<svg id="pondSvg" viewBox="0 0 600 400" aria-label="荷塘">
+<rect width="600" height="400" rx="20" fill="#bfe3dc"/>
+<g id="leaves"></g>
+<g id="fish" style="transition:transform 1.2s ease-in-out"><g id="fishBody"><path d="M-26 0C-14 -16 14 -16 26 0C14 16 -14 16 -26 0Z" fill="#f26b3a"/><path d="M-24 0L-42 -14L-38 0L-42 14Z" fill="#e0532a"/><circle cx="14" cy="-3" r="3.4" fill="#2b2420"/></g></g>
+<g transform="translate(530 70)"><circle r="34" fill="#fff" fill-opacity=".85"/><path d="M0 -26L6 0L0 26L-6 0Z" fill="#c9442f"/><text y="-38" text-anchor="middle" font-size="20">北</text><text y="52" text-anchor="middle" font-size="20">南</text><text x="-48" y="6" text-anchor="middle" font-size="20">西</text><text x="48" y="6" text-anchor="middle" font-size="20">东</text></g>
+</svg>
+<div>
+<div class="dirs">
+<button type="button" class="btn" data-dir="bei">北</button>
+<button type="button" class="btn" data-dir="xi">西</button>
+<button type="button" class="btn" data-dir="jian">间</button>
+<button type="button" class="btn" data-dir="dong">东</button>
+<button type="button" class="btn" data-dir="nan">南</button>
+</div>
+<p class="fishline" id="fishLine"></p>
+<p class="fishmsg" id="fishMsg">点方向字，小鱼就游过去，下面出现诗句。</p>
+<p style="text-align:center"><button type="button" class="btn solid" id="fishQuiz">考考你：小鱼在哪边？</button></p>
+</div>
+</div>
+<img class="pic-sm" src="assets/yuxi.jpg" alt="鱼戏莲叶" style="margin-top:12px">
+<p class="cap">画面说明：小鱼在莲叶间游来游去，一会儿东，一会儿西。</p>
+<div class="note">地图上的方向是“上北下南，左西右东”。也可以请孩子站起来，面向北方，伸手指一指东、西、南。</div>
+</section>
+
+<!-- 6 生字卡 -->
+<section class="slide">
+<span class="tag">三 · 生字卡</span>
+<h2>认一认：9 个生字（点卡片翻开）</h2>
+<div class="cards" id="cards"></div>
+<img class="pic-sm" src="assets/cailian.jpg" alt="采莲" style="margin-top:12px">
+<p class="cap">画面说明：采莲的人划着小船，来到荷塘中间采莲蓬。</p>
+<div class="note">认识两个新偏旁：“江”的三点水（和水有关），“莲”的草字头（和草木有关）。“东西南北”四个方向字可以连起来读。</div>
+</section>
+
+<!-- 7 字的故事 -->
+<section class="slide">
+<span class="tag">三 · 字的故事</span>
+<h2>鱼、采、北——点一点，看古时候的样子</h2>
+<div class="grid2">
+<div>
+<img class="pic-sm" src="assets/yuxi.jpg" alt="鱼戏莲叶">
+<p class="cap">画面说明：鱼儿在莲叶间玩耍。</p>
+</div>
+<div>
+<p><button class="btn" onclick="toggleStory('s1')">鱼</button> <button class="btn" onclick="toggleStory('s2')">采</button> <button class="btn" onclick="toggleStory('s3')">北</button></p>
+<p id="s1" style="display:none;margin-top:10px"><b>鱼：</b>像一条头朝上的鱼：身上有鳞，两边有鳍，下面是尾巴。</p>
+<p id="s2" style="display:none;margin-top:10px"><b>采：</b>上面是一只手，下面是一棵树——用手在树上摘，就是“采”。</p>
+<p id="s3" style="display:none;margin-top:10px"><b>北：</b>像两个人背靠背。本来是“背”的意思，后来借来表示方向“北”。（帮助记字的说法）</p>
+</div>
+</div>
+</section>
+
+<!-- 8 钓鱼 -->
+<section class="slide">
+<span class="tag">三 · 识字游戏</span>
+<h2>钓鱼：读对一条钓一条</h2>
+<div class="fishing">
+<div class="pool" id="pool"></div>
+<div class="bucket"><p>钓到 <b id="caughtN">0</b> 条</p><div class="caught-list" id="caught"></div><p style="margin-top:10px"><button type="button" class="btn" id="poolReset">放回荷塘</button></p></div>
+</div>
+<div class="note">江南的荷塘里，小鱼背着生字游来游去。老师指一条，孩子读对了就点它，小鱼被钓上来放进鱼篓。钓到的孩子说一说：它刚才在莲叶的哪一边？</div>
+</section>
+
+<!-- 9 写字 -->
+<section class="slide">
+<span class="tag">三 · 写字</span>
+<h2>写一写：可　东　西（点卡片看笔顺提醒）</h2>
+<div class="write-grid">
+<div class="wcard" onclick="this.classList.toggle('open')"><div class="zi">可</div><div class="py2">kě · 口 · 5画</div><div class="tip">最后一笔是竖钩，“口”写在横下偏左。</div></div>
+<div class="wcard" onclick="this.classList.toggle('open')"><div class="zi">东</div><div class="py2">dōng · 一 · 5画</div><div class="tip">第二笔是撇折。</div></div>
+<div class="wcard" onclick="this.classList.toggle('open')"><div class="zi">西</div><div class="py2">xī · 西 · 6画</div><div class="tip">第四笔竖撇、第五笔竖弯，里面两笔不要碰到底。</div></div>
+</div>
+<img class="pic-sm" src="assets/hetang.jpg" alt="荷塘" style="margin-top:14px">
+<p class="cap">画面说明：写完字，再去荷塘边读一读这首诗。</p>
+</section>
+
+<!-- 10 背诵 -->
+<section class="slide">
+<span class="tag">四 · 课后第 1 题</span>
+<h2>背一背：点一点，挖空的地方就出来了</h2>
+<div class="recite">
+<p><span class="py2">jiāng nán kě cǎi lián</span>江南可<span class="blank" onclick="this.classList.toggle('show')">采莲</span>，</p>
+<p><span class="py2">lián yè hé tián tián</span>莲叶何<span class="blank" onclick="this.classList.toggle('show')">田田</span>。</p>
+<p><span class="py2">yú xì lián yè jiān</span>鱼戏莲叶<span class="blank" onclick="this.classList.toggle('show')">间</span>。</p>
+<p><span class="py2">yú xì lián yè dōng</span>鱼戏莲叶<span class="blank" onclick="this.classList.toggle('show')">东</span>，</p>
+<p><span class="py2">yú xì lián yè xī</span>鱼戏莲叶<span class="blank" onclick="this.classList.toggle('show')">西</span>，</p>
+<p><span class="py2">yú xì lián yè nán</span>鱼戏莲叶<span class="blank" onclick="this.classList.toggle('show')">南</span>，</p>
+<p><span class="py2">yú xì lián yè běi</span>鱼戏莲叶<span class="blank" onclick="this.classList.toggle('show')">北</span>。</p>
+</div>
+<p style="text-align:center;margin-top:10px"><button class="btn solid" onclick="document.querySelectorAll('.blank').forEach(function(b){b.classList.add('show')})">全部显示</button>
+<button class="btn" onclick="document.querySelectorAll('.blank').forEach(function(b){b.classList.remove('show')})">再背一次</button></p>
+<div class="note">后四句只差一个方向字，可以边做动作边背：右手指东，左手指西……</div>
+</section>
+
+<!-- 11 回顾 -->
+<section class="slide">
+<span class="tag">回顾</span>
+<h2>江南——今天我们学了什么？</h2>
+<img class="pic-sm" src="assets/cailian.jpg" alt="采莲">
+<p class="cap">画面说明：江南的荷塘真美，小鱼真快活。</p>
+<p style="text-align:center;font-size:24px;margin:12px 0">可采莲 · 何田田 · 东西南北</p>
+<p style="text-align:center"><button class="btn" onclick="var t=document.getElementById('board');t.style.display=t.style.display==='block'?'none':'block'">点我看板书</button></p>
+<p id="board" style="display:none;text-align:center;margin-top:10px">板书：江南的荷塘真美（可采莲、何田田），小鱼真快活（东西南北到处游）。</p>
+<p class="quiz-q">考一考：小鱼在莲叶间游来游去，诗里说它在“鱼戏莲叶__”？</p>
+<button class="opt" onclick="checkOpt(this,false)">A．上</button>
+<button class="opt" onclick="checkOpt(this,true)">B．间</button>
+<button class="opt" onclick="checkOpt(this,false)">C．下</button>
+<p id="quizMsg" style="min-height:28px;font-weight:700;color:var(--green)"></p>
+<div class="note">小鱼在莲叶间游来游去，多快活呀！课后找一找：你家的东边、西边、南边、北边各有什么？</div>
+</section>
+
+</div>
+<div class="ctrl">
+<button class="nav" id="prev" aria-label="上一页">‹</button>
+<div class="dots" id="dots"></div>
+<span class="pageno" id="pageno"></span>
+<button class="nav" id="next" aria-label="下一页">›</button>
+<button class="btn" onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">全屏</button>
+</div>
+<script>
+var slides=document.querySelectorAll('.slide'),cur=0;
+var dots=document.getElementById('dots');
+slides.forEach(function(s,i){var d=document.createElement('button');d.className='dot';d.setAttribute('aria-label','第'+(i+1)+'页');d.onclick=function(){go(i)};dots.appendChild(d)});
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach(function(s,j){s.classList.toggle('active',j===cur)});document.querySelectorAll('.dot').forEach(function(d,j){d.classList.toggle('on',j===cur)});document.getElementById('pageno').textContent=(cur+1)+' / '+slides.length;window.scrollTo(0,0)}
+document.getElementById('prev').onclick=function(){go(cur-1)};
+document.getElementById('next').onclick=function(){go(cur+1)};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' '){go(cur+1)}if(e.key==='ArrowLeft'){go(cur-1)}});
+go(0);
+function showNote(t){document.getElementById('wordNote').innerHTML='<b>'+t+'</b>'}
+function toggleStory(id){var el=document.getElementById(id);el.style.display=el.style.display==='block'?'none':'block'}
+function checkOpt(btn,ok){var msg=document.getElementById('quizMsg');if(ok){btn.classList.add('right');msg.textContent='对啦！鱼戏莲叶间。'}else{btn.classList.add('wrong');msg.textContent='再想想，读一读第三句：鱼戏莲叶间。'}}
+/* 生字卡 */
+var CARDS=[['江','jiāng','氵 · 6画','江南、长江'],['南','nán','十 · 9画','江南、南方'],['可','kě','口 · 5画','可以、可爱'],['采','cǎi','爫 · 8画','采莲、采花'],['莲','lián','艹 · 10画','莲叶、莲花'],['鱼','yú','鱼 · 8画','小鱼、金鱼'],['东','dōng','一 · 5画','东边、东方'],['西','xī','西 · 6画','西边、西瓜'],['北','běi','匕 · 5画','北方、南北']];
+document.getElementById('cards').innerHTML=CARDS.map(function(c){return '<div class="card" onclick="this.classList.toggle(\'open\')"><div class="zi">'+c[0]+'</div><div class="py2">'+c[1]+'</div><div class="detail">'+c[2]+'<br>'+c[3]+'</div></div>'}).join('');
+/* 方向游戏 */
+var SPOTS={jian:{x:390,y:150,line:'鱼戏莲叶间。',name:'莲叶中间'},dong:{x:500,y:210,line:'鱼戏莲叶东，',name:'东边'},xi:{x:100,y:210,line:'鱼戏莲叶西，',name:'西边'},nan:{x:300,y:355,line:'鱼戏莲叶南，',name:'南边'},bei:{x:300,y:50,line:'鱼戏莲叶北。',name:'北边'}};
+var LEAVES=[[300,205,92],[400,120,34],[210,290,40],[430,300,30],[180,110,30],[110,70,20],[120,330,24]];
+document.getElementById('leaves').innerHTML=LEAVES.map(function(L){var x=L[0],y=L[1],r=L[2];return '<g transform="translate('+x+' '+y+')"><path d="M0 0L'+(r*.26).toFixed(1)+' '+(-r*.966).toFixed(1)+'A'+r+' '+r+' 0 1 1 '+(-r*.26).toFixed(1)+' '+(-r*.966).toFixed(1)+'Z" fill="#5fae6a" stroke="#3f8a4d" stroke-width="2"/></g>'}).join('')+'<g transform="translate(330 170)"><circle r="16" fill="#f7b6c8"/><circle r="7" fill="#f6d34a"/></g>';
+var fish=document.getElementById('fish'),at={x:300,y:205},quiz=null;
+fish.style.transform='translate(300px,205px)';
+function swim(key){var to=SPOTS[key];var ang=Math.atan2(to.y-at.y,to.x-at.x)*180/Math.PI;fish.style.transform='translate('+to.x+'px,'+to.y+'px)';document.getElementById('fishBody').style.transform='rotate('+ang.toFixed(0)+'deg) scale(1.4)';at=to}
+document.querySelectorAll('.dirs .btn').forEach(function(b){b.addEventListener('click',function(){var key=b.dataset.dir;var msg=document.getElementById('fishMsg');if(quiz){if(key!==quiz){msg.textContent='再看看，小鱼在莲叶的哪一边？';b.classList.add('wrong');setTimeout(function(){b.classList.remove('wrong')},400);return}msg.textContent='对啦！小鱼在'+SPOTS[key].name+'。';quiz=null;document.getElementById('fishLine').textContent=SPOTS[key].line;return}msg.textContent='';swim(key);document.getElementById('fishLine').textContent=SPOTS[key].line})});
+document.getElementById('fishQuiz').addEventListener('click',function(){var keys=Object.keys(SPOTS).filter(function(k){return SPOTS[k]!==at});quiz=keys[Math.floor(Math.random()*keys.length)];swim(quiz);document.getElementById('fishLine').textContent='';document.getElementById('fishMsg').textContent='小鱼游到哪边去了？点一点方向字。'});
+/* 钓鱼 */
+var FISHES=[['江','jiāng'],['南','nán'],['可','kě'],['采','cǎi'],['莲','lián'],['鱼','yú'],['东','dōng'],['西','xī'],['北','běi']];
+var pool=document.getElementById('pool');
+pool.innerHTML=FISHES.map(function(f,i){return '<button type="button" class="zfish" data-i="'+i+'" style="left:'+(8+(i%3)*30+(i%2)*6)+'%;top:'+(12+Math.floor(i/3)*27)+'%"><span>'+f[0]+'</span></button>'}).join('');
+pool.addEventListener('click',function(e){var f=e.target.closest('.zfish:not(.caught)');if(!f)return;f.classList.add('caught');var z=FISHES[+f.dataset.i];document.getElementById('caught').insertAdjacentHTML('beforeend','<span>'+z[0]+' '+z[1]+'</span>');document.getElementById('caughtN').textContent=document.getElementById('caught').children.length});
+document.getElementById('poolReset').addEventListener('click',function(){pool.querySelectorAll('.zfish').forEach(function(f){f.classList.remove('caught')});document.getElementById('caught').innerHTML='';document.getElementById('caughtN').textContent='0'});
+</script>
+</body>
+</html>
